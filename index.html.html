@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA DMV Class C Flashcards</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: #ddd9cd;
+    --text: #262521;
+    --muted: #6b6a63;
+    --accent: #185fa5;
+    --accent-bg: #e6f1fb;
+    --correct: #3b6d11;
+    --correct-bg: #eaf3de;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .test-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .test-btn {
+    flex: 1;
+    min-width: 90px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .test-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  #deckArea { display: none; }
+  .progress { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 12px; }
+  .card-outer {
+    perspective: 1200px;
+    height: 320px;
+    margin-bottom: 20px;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    overflow-y: auto;
+  }
+  .face.back { display: none; }
+  .card-inner.flipped .face.front { display: none; }
+  .card-inner.flipped .face.back { display: flex; }
+  .face-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .q-text { font-size: 18px; font-weight: 500; line-height: 1.45; }
+  .a-text { font-size: 17px; font-weight: 600; color: var(--correct); margin-bottom: 10px; line-height: 1.4; }
+  .exp-text { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .tap-hint { position: absolute; bottom: 12px; left: 0; right: 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .nav-row { display: flex; gap: 10px; }
+  .nav-btn {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .nav-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .nav-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .back-link { text-align: center; margin-top: 20px; }
+  .back-link button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>California DMV Class C flashcards</h1>
+  <p class="sub">Based on the DMV's official sample knowledge tests. Pick a test, then tap a card to flip it.</p>
+
+  <div id="selectArea">
+    <div class="test-select" id="testSelect"></div>
+  </div>
+
+  <div id="deckArea">
+    <div class="progress" id="progress"></div>
+    <div class="card-outer">
+      <div class="card-inner" id="cardInner">
+        <div class="face front">
+          <div class="face-label">Question</div>
+          <div class="q-text" id="qText"></div>
+          <div class="tap-hint">Tap to reveal answer</div>
+        </div>
+        <div class="face back">
+          <div class="face-label">Answer</div>
+          <div class="a-text" id="aText"></div>
+          <div class="exp-text" id="eText"></div>
+          <div class="tap-hint">Tap to see question</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn">Previous</button>
+      <button class="nav-btn primary" id="nextBtn">Next</button>
+    </div>
+    <div class="back-link"><button id="backBtn">Choose a different test</button></div>
+  </div>
+</div>
+
+<script>
+const TESTS = {
+  "Test 1": [
+    {q:"When is it legal to drive off the road to pass another vehicle?", a:"It is not legal under any conditions.", exp:"You should never leave the roadway to pass another vehicle."},
+    {q:"Uncontrolled railroad crossing: within 100 ft and can't see 400 ft both ways — speed limit?", a:"15 mph", exp:"15 mph is the limit when visibility is restricted at an uncontrolled crossing."},
+    {q:"Proper procedure for parallel parking?", a:"Stop next to the vehicle in front of the space, then back in.", exp:"Pull up next to the car in front of the space, then back in slowly."},
+    {q:"What speed should you be driving when entering a highway?", a:"At or near the speed of traffic.", exp:"Merging at traffic speed keeps flow safe and smooth."},
+    {q:"How many feet away should you switch from high beam to low beam when a vehicle approaches?", a:"500 feet", exp:"Dim your headlights within 500 feet of an oncoming vehicle."},
+    {q:"Who can legally park next to a blue curb?", a:"A person with a disabled placard or plate.", exp:"Blue curbs are reserved for disabled parking permit holders."},
+    {q:"A school bus ahead starts flashing yellow warning lights. What should you do?", a:"Slow down and prepare to stop.", exp:"Yellow lights warn the bus is about to stop; red lights require you to actually stop."},
+    {q:"Which is a requirement of California's Basic Speed Law?", a:"Never drive faster than is safe for current conditions.", exp:"The Basic Speed Law ties safe speed to conditions, not just the posted limit."},
+    {q:"You must notify DMV within 5 days if you:", a:"Sell or transfer ownership of your vehicle.", exp:"Selling or transferring a vehicle must be reported to DMV within 5 days."},
+    {q:"Which is an example of a safe driving practice?", a:"Always keep your eyes moving to scan surroundings.", exp:"Constantly scanning your surroundings helps you spot hazards early."}
+  ],
+  "Test 2": [
+    {q:"A person in a motorized wheelchair has entered the crosswalk at your intersection. What should you do?", a:"Remain stopped until they're beyond the range of your vehicle.", exp:"Wait until they're completely clear of your vehicle's path, not just partway."},
+    {q:"Which is true about large trucks?", a:"They have large blind spots.", exp:"Trucks have large blind spots (\"No-Zones\") and need more distance to stop, not less."},
+    {q:"What is one of the most common causes of traffic collisions?", a:"Driver distractions.", exp:"Distracted driving is a leading cause of collisions."},
+    {q:"A driver who willfully flees law enforcement and seriously injures someone is subject to:", a:"Imprisonment in state prison for up to 7 years.", exp:"Evading police causing serious injury carries a felony prison sentence."},
+    {q:"Stopped at an intersection wanting to turn left, what should you do?", a:"Give right-of-way to any approaching vehicle close enough to be dangerous.", exp:"Yield to oncoming traffic that's close enough to pose danger before turning."},
+    {q:"Besides setting the parking brake, what should you do when parking on a hill?", a:"Leave the vehicle in \"park\" or in gear.", exp:"Leaving the vehicle in gear (or park) adds a second layer of protection against rolling."},
+    {q:"Under 18 and licensed for 8 months — you may drive:", a:"Between 5 a.m. and 11 p.m.", exp:"Provisional license holders under 18 generally can't drive unsupervised between 11 p.m. and 5 a.m."},
+    {q:"Where should you begin a left turn from a one-way street onto a one-way street?", a:"The far-left lane.", exp:"Start a one-way-to-one-way left turn from the far-left lane."},
+    {q:"You must file an SR-1 report with DMV if:", a:"You were in a collision with more than $1,000 in damages.", exp:"Collisions over the damage threshold (or involving injury/death) require an SR-1 filing."},
+    {q:"At what point during rainfall on a hot day are roads most slippery?", a:"For the first several minutes.", exp:"Rain mixes with oil residue on hot pavement, making the first few minutes slickest."}
+  ],
+  "Test 3": [
+    {q:"What color curb does not allow vehicles to stop or park?", a:"Red.", exp:"Red curbs mean no stopping, standing, or parking."},
+    {q:"You must file an SR-1 report if:", a:"You were in a collision with an injury.", exp:"Any collision involving an injury requires an SR-1 filing."},
+    {q:"What do two sets of double yellow lines, 2+ feet apart, indicate?", a:"Barrier.", exp:"Widely spaced double-double yellow lines mark a barrier — do not cross or drive on it."},
+    {q:"How should you make a right turn at an intersection with a bike lane?", a:"Turn from your current lane; don't enter the bike lane.", exp:"Stay out of the bike lane and turn from your regular lane, yielding to cyclists."},
+    {q:"A highway posts a 65 mph speed limit. What does this mean?", a:"You must drive 65 mph only if conditions are ideal.", exp:"The posted limit is a maximum for ideal conditions, not a mandatory speed."},
+    {q:"When is parking allowed in a crosshatched (diagonal-lined) area?", a:"Never allowed.", exp:"Crosshatched areas are always off-limits for parking."},
+    {q:"Your cell phone rings and you don't have a hands-free device. What should you do?", a:"Don't answer; let it go to voicemail.", exp:"Handheld phone use while driving is illegal in California — let it go to voicemail."},
+    {q:"Light is green but traffic is blocking the intersection. What should you do?", a:"Wait until you can get completely across.", exp:"Don't enter an intersection you can't fully clear, even on a green light."},
+    {q:"In which lane should you end a right turn?", a:"The lane closest to the right edge.", exp:"A right turn should end in the rightmost available lane."},
+    {q:"When must you obey a crossing guard's directions?", a:"At all times.", exp:"Crossing guard instructions must always be followed."}
+  ],
+  "Test 4": [
+    {q:"Which is true about large trucks?", a:"They have large blind spots.", exp:"Large trucks have significant blind spots and need extra stopping distance, not less."},
+    {q:"Which is illegal while driving?", a:"Wearing a headset/earplugs covering both ears.", exp:"Covering both ears with a headset while driving is illegal in California."},
+    {q:"Traffic is slow and heavy, and you must cross railroad tracks before the upcoming intersection. What should you do?", a:"Wait until you can completely cross before proceeding.", exp:"Never stop on railroad tracks — wait until you can fully clear them."},
+    {q:"You're being followed by a tailgater. What should you do?", a:"Change lanes and let them pass.", exp:"The safest response to a tailgater is to let them pass rather than brake-check or speed up."},
+    {q:"Driving the speed limit, when can you still be given a speeding ticket?", a:"If road or weather conditions require a slower speed.", exp:"The Basic Speed Law means the posted limit isn't always safe — conditions can make it too fast."},
+    {q:"Which lights should you use if dust or smoke makes it hard to see other vehicles?", a:"Headlights.", exp:"Use headlights (low beams) to improve visibility in dust or smoke."},
+    {q:"How should you make a right turn near a bicycle lane?", a:"Turn from your current lane; don't enter the bike lane.", exp:"Stay in your lane and yield to cyclists rather than merging into the bike lane."},
+    {q:"What does a flashing yellow traffic signal direct a driver to do?", a:"Slow down and proceed with caution.", exp:"Flashing yellow means slow down and proceed carefully, unlike flashing red which requires a full stop."},
+    {q:"A pedestrian is still in the crosswalk after \"DON'T WALK\" starts flashing, and your light turns green. What should you do?", a:"Wait until the pedestrian is out of your path.", exp:"You only need to wait until they're clear of your vehicle's path, not the whole street."},
+    {q:"When is it legal to drive with an opened alcoholic beverage container?", a:"If it's in the trunk of the vehicle.", exp:"An open container is only legal if stored in the trunk (or out of passenger reach)."}
+  ]
+};
+
+let currentTest = null;
+let idx = 0;
+
+const selectArea = document.getElementById('testSelect');
+Object.keys(TESTS).forEach(name => {
+  const btn = document.createElement('button');
+  btn.className = 'test-btn';
+  btn.textContent = name;
+  btn.onclick = () => startDeck(name);
+  selectArea.appendChild(btn);
+});
+
+function startDeck(name) {
+  currentTest = name;
+  idx = 0;
+  document.getElementById('selectArea').style.display = 'none';
+  document.getElementById('deckArea').style.display = 'block';
+  renderCard();
+}
+
+function renderCard() {
+  const deck = TESTS[currentTest];
+  const item = deck[idx];
+  document.getElementById('qText').textContent = item.q;
+  document.getElementById('aText').textContent = item.a;
+  document.getElementById('eText').textContent = item.exp;
+  document.getElementById('progress').textContent = 'Card ' + (idx + 1) + ' of ' + deck.length;
+  document.getElementById('cardInner').classList.remove('flipped');
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').textContent = idx === deck.length - 1 ? 'Restart deck' : 'Next';
+}
+
+document.getElementById('cardInner').onclick = () => {
+  document.getElementById('cardInner').classList.toggle('flipped');
+};
+
+document.getElementById('prevBtn').onclick = () => {
+  if (idx > 0) { idx--; renderCard(); }
+};
+
+document.getElementById('nextBtn').onclick = () => {
+  const deck = TESTS[currentTest];
+  if (idx < deck.length - 1) { idx++; renderCard(); }
+  else { idx = 0; renderCard(); }
+};
+
+document.getElementById('backBtn').onclick = () => {
+  document.getElementById('deckArea').style.display = 'none';
+  document.getElementById('selectArea').style.display = 'block';
+};
+</script>
+</body>
+</html>
